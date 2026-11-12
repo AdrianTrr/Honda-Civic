@@ -1,0 +1,100 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #111;
+    color: white;
+}
+
+.car-section {
+    height: 550vh;
+    position: relative;
+}
+
+.car-scene {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+}
+
+#car-image {
+    position: absolute;
+    width: 65%;
+    max-width: 1000px;
+
+    left: 50%;
+    top: 50%;
+
+    transform: translate(
+        calc(-50% + var(--move-x, 0px)),
+        calc(-50% + var(--move-y, 0px))
+    );
+
+    object-fit: contain;
+    z-index: 2;
+}
+
+
+.car-text {
+    position: absolute;
+    top: 50%;
+    width: 25%;
+    opacity: 0;
+    z-index: 1;
+    transition:
+        opacity 0.8s ease,
+        transform 0.8s ease;
+}
+
+.text-right {
+    right: 5%;
+    transform: translate(40px, -50%);
+}
+
+.text-right.active {
+    opacity: 1;
+    transform: translate(0, -50%);
+}
+
+.text-left {
+    left: 5%;
+    transform: translate(-40px, -50%);
+}
+
+.text-left.active {
+    opacity: 1;
+    transform: translate(0, -50%);
+}
+
+.text-final {
+    width: 60%;
+    left: 50%;
+    top: 85%;
+    text-align: center;
+    opacity: 0;
+    transform: translate(-50%, 30px);
+
+    transition:
+        opacity 0.8s ease,
+        transform 0.8s ease;
+}
+
+.text-final.active {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+}
+
+.car-text.active {
+    opacity: 1;
+}
+
+.car-text h2 {
+    font-size: clamp(24px, 3vw, 48px);
+    margin-bottom: 15px;
+}
+
