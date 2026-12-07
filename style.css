@@ -7,16 +7,16 @@
 body {
     background: #111;
     color: white;
+    font-family: fantasy;
 }
 
 .car-section {
-    height: 550vh;
+    height: 100vh;
     position: relative;
 }
 
 .car-scene {
-    position: sticky;
-    top: 0;
+    position: relative;
     height: 100vh;
     width: 100%;
     overflow: hidden;
