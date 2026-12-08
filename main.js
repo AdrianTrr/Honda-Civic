@@ -39,7 +39,7 @@ let currentState = 0;
 let isAnimating = false;
 let wheelReady = true;
 let wheelTimer;
-const duration = 600;
+const duration = 650;
 
 function smoothStep(t) {
     return t * t * (3 - 2 * t);
