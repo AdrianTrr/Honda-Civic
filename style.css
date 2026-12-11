@@ -7,16 +7,16 @@
 body {
     background: #111;
     color: white;
+    font-family: fantasy;
 }
 
 .car-section {
-    height: 550vh;
+    height: 100vh;
     position: relative;
 }
 
 .car-scene {
-    position: sticky;
-    top: 0;
+    position: relative;
     height: 100vh;
     width: 100%;
     overflow: hidden;
@@ -98,3 +98,73 @@ body {
     margin-bottom: 15px;
 }
 
+#previousButton,
+#nextButton {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(25, 25, 25, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+
+    cursor: pointer;
+    z-index: 10;
+
+    backdrop-filter: blur(8px);
+
+    transition:
+        background 0.3s ease,
+        border-color 0.3s ease,
+        transform 0.3s ease,
+        opacity 0.3s ease;
+}
+
+#previousButton {
+    top: 35px;
+}
+
+#nextButton {
+    bottom: 35px;
+}
+
+#previousButton img,
+#nextButton img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+    transition: transform 0.3s ease;
+}
+
+#previousButton:hover,
+#nextButton:hover {
+    background: #e10600;
+    border-color: #e10600;
+}
+
+#previousButton:hover img {
+    transform: translateY(3px);
+}
+
+#nextButton:hover img {
+    transform: translateY(-3px);
+}
+
+#previousButton:active,
+#nextButton:active {
+    transform: translateX(-50%) scale(0.92);
+}
+
+#previousButton:focus-visible,
+#nextButton:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 4px;
+}

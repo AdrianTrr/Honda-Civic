@@ -3,117 +3,151 @@ const section = document.querySelector(".car-section");
 const textRight = document.querySelector(".text-right");
 const textLeft = document.querySelector(".text-left");
 const textFinal = document.querySelector(".text-final");
-const totalImages = 48;
+const nextButton = document.getElementById("nextButton");
+const previousButton = document.getElementById("previousButton");
+const totalImages = 37;
 const images = [];
 
 for (let i = 1; i <= totalImages; i++) {
     const img = new Image();
-    img.src = `Civic Frames/Civic Frame ${String(i).padStart(2, "0")}.png`;
+    img.src = `./resources/Civic Frames/Civic Frame ${String(i).padStart(2, "0")}.png`;
     images.push(img);
 }
+
+const states = [
+    {
+        x: 0,
+        y: 0,
+        frame: 0
+    },
+    {
+        x: -0.25,
+        y: 0,
+        frame: 12
+    },
+    {
+        x: 0.25,
+        y: 0,
+        frame: 22
+    },
+    {
+        x: 0,
+        y: -70,
+        frame: 36
+    }
+];
+
+let currentState = 0;
+let isAnimating = false;
+let wheelReady = true;
+let wheelTimer;
+const duration = 650;
 
 function smoothStep(t) {
     return t * t * (3 - 2 * t);
 }
 
-function lerp(start, end, t) {
-    return start + (end - start) * t;
+function updateButtons(){
+    previousButton.style.display = currentState === 0 ? "none" : "block";
+    nextButton.style.display = currentState === states.length - 1 ? "none" : "block";
 }
 
-let ticking = false;
-let currentFrame = -1;
+function animateToState(targetState) {
 
-function updateScroll() {
+    if (isAnimating) return;
 
+    if (targetState < 0 || targetState >= states.length) return;
+
+    isAnimating = true;
+
+    const start = states[currentState];
+    const end = states[targetState];
+
+    const startTime = performance.now();
+
+    textRight.classList.toggle("active", targetState === 1);
+    textLeft.classList.toggle("active", targetState === 2);
+    textFinal.classList.toggle("active", targetState === 3);
+
+    function animate(now) {
+
+        let progress = Math.min((now - startTime) / duration, 1);
+
+        const t = smoothStep(progress);
+
+        const x = start.x + (end.x - start.x) * t;
+        const y = start.y + (end.y - start.y) * t;
+
+        const frame = Math.round(start.frame + (end.frame - start.frame) * t);
+
+        carImage.style.setProperty("--move-x", `${x * window.innerWidth}px`);
+
+        carImage.style.setProperty("--move-y", `${y}px`);
+
+        if (frame !== currentFrame && images[frame].complete && images[frame].naturalWidth) {
+            carImage.src = images[frame].src;
+            currentFrame = frame;
+        }
+
+        if (progress < 1) {
+            requestAnimationFrame(animate);
+        } else {
+            currentState = targetState;
+            isAnimating = false;
+            updateButtons();
+        }
+    }
+
+    requestAnimationFrame(animate);
+}
+
+let currentFrame = 0;
+updateButtons();
+
+function handleWheel(event) {
     const rect = section.getBoundingClientRect();
 
-    const distance = section.offsetHeight - window.innerHeight;
+    const insideSection =
+        rect.top <= 0 && rect.bottom >= window.innerHeight;
 
-    const progress = Math.max(0, Math.min(1, -rect.top / distance));
+    if (insideSection) {
+        event.preventDefault();
 
-    let x = 0;
-    let y = 0;
-    let frameValue = 0;
+        if (!isAnimating && wheelReady) {
+            const direction = Math.sign(event.deltaY);
+            const nextState = currentState + direction;
 
-    if (progress <= 0.15) {
-        const t = smoothStep(progress / 0.15);
-        x = lerp(0, -window.innerWidth * 0.25, t);
-        frameValue = lerp(0, 10, t);
+            const isValidState = nextState >= 0 && nextState < states.length;
 
-        textRight.classList.toggle("active", progress > 0.08);
-        textLeft.classList.remove("active");
-        textFinal.classList.remove("active");
+            if (isValidState) {
+                wheelReady = false;
+
+                animateToState(nextState);
+
+                clearTimeout(wheelTimer);
+
+                wheelTimer = setTimeout(() => {
+                    wheelReady = true;
+                }, 180);
+            }
+        }
     }
-
-    else if (progress <= 0.35) {
-        x = -window.innerWidth * 0.25;
-        frameValue = 10;
-
-        textRight.classList.add("active");
-        textLeft.classList.remove("active");
-        textFinal.classList.remove("active");
-    }
-
-    else if (progress <= 0.50) {
-        const t = smoothStep((progress - 0.35) / 0.15);
-        x = lerp(-window.innerWidth * 0.25, window.innerWidth * 0.25, t);
-        frameValue = lerp(10, 25, t);
-
-        textRight.classList.remove("active");
-        textLeft.classList.add("active");
-        textFinal.classList.remove("active");
-    }
-
-    else if (progress <= 0.70) {
-        x = window.innerWidth * 0.25;
-        frameValue = 25;
-
-        textRight.classList.remove("active");
-        textLeft.classList.add("active");
-        textFinal.classList.remove("active");
-    }
-
-    else if (progress <= 0.82) {
-        const t = smoothStep((progress - 0.70) / 0.12);
-        x = lerp(window.innerWidth * 0.25, 0, t);
-        y = lerp(0, -70, t);
-        frameValue = lerp(25, 32, t);
-
-        textRight.classList.remove("active");
-        textLeft.classList.remove("active");
-        textFinal.classList.remove("active");
-    }
-
-    else {
-        const t = smoothStep((progress - 0.82) / 0.18);
-        x = 0;
-        y = -70;
-        frameValue = lerp(32, 47, t);
-
-        textRight.classList.remove("active");
-        textLeft.classList.remove("active");
-        textFinal.classList.add("active");
-    }
-
-    carImage.style.setProperty("--move-x", `${x}px`);
-    carImage.style.setProperty("--move-y", `${y}px`);
-
-    const frame = Math.min(Math.round(frameValue), totalImages - 1);
-
-    if (frame !== currentFrame && images[frame].complete && images[frame].naturalWidth) {
-        carImage.src = images[frame].src;
-        currentFrame = frame;
-    }
-    ticking = false;
 }
 
-window.addEventListener("scroll", () => {
-    if (!ticking) {
-        requestAnimationFrame(updateScroll);
-        ticking = true;
+previousButton.addEventListener("click", () => {
+    if(currentState > 0 && !isAnimating){
+        const nextState = currentState - 1;
+        animateToState(nextState);
     }
 });
 
-window.addEventListener("resize", updateScroll);
+nextButton.addEventListener("click", () => {
+    if(currentState < states.length -1 && !isAnimating){
+        const nextState = currentState + 1;
+        animateToState(nextState);
+    }
+});
 
-updateScroll();
+window.addEventListener("wheel", handleWheel, {
+    passive: false
+});
