@@ -3,12 +3,14 @@ const section = document.querySelector(".car-section");
 const textRight = document.querySelector(".text-right");
 const textLeft = document.querySelector(".text-left");
 const textFinal = document.querySelector(".text-final");
+const nextButton = document.getElementById("nextButton");
+const previousButton = document.getElementById("previousButton");
 const totalImages = 37;
 const images = [];
 
 for (let i = 1; i <= totalImages; i++) {
     const img = new Image();
-    img.src = `Civic Frames/Civic Frame ${String(i).padStart(2, "0")}.png`;
+    img.src = `./resources/Civic Frames/Civic Frame ${String(i).padStart(2, "0")}.png`;
     images.push(img);
 }
 
@@ -43,6 +45,11 @@ const duration = 650;
 
 function smoothStep(t) {
     return t * t * (3 - 2 * t);
+}
+
+function updateButtons(){
+    previousButton.style.display = currentState === 0 ? "none" : "block";
+    nextButton.style.display = currentState === states.length - 1 ? "none" : "block";
 }
 
 function animateToState(targetState) {
@@ -87,6 +94,7 @@ function animateToState(targetState) {
         } else {
             currentState = targetState;
             isAnimating = false;
+            updateButtons();
         }
     }
 
@@ -94,47 +102,51 @@ function animateToState(targetState) {
 }
 
 let currentFrame = 0;
+updateButtons();
 
 function handleWheel(event) {
-
     const rect = section.getBoundingClientRect();
 
     const insideSection =
-        rect.top <= 0 &&
-        rect.bottom >= window.innerHeight;
+        rect.top <= 0 && rect.bottom >= window.innerHeight;
 
-    if (!insideSection) return;
-
-    if (isAnimating) {
+    if (insideSection) {
         event.preventDefault();
-        return;
+
+        if (!isAnimating && wheelReady) {
+            const direction = Math.sign(event.deltaY);
+            const nextState = currentState + direction;
+
+            const isValidState = nextState >= 0 && nextState < states.length;
+
+            if (isValidState) {
+                wheelReady = false;
+
+                animateToState(nextState);
+
+                clearTimeout(wheelTimer);
+
+                wheelTimer = setTimeout(() => {
+                    wheelReady = true;
+                }, 180);
+            }
+        }
     }
-
-    if (!wheelReady) {
-        event.preventDefault();
-        return;
-    }
-
-    const direction = Math.sign(event.deltaY);
-
-    const nextState = currentState + direction;
-
-    if (nextState < 0 || nextState >= states.length) {
-        return;
-    }
-
-    event.preventDefault();
-
-    wheelReady = false;
-
-    animateToState(nextState);
-
-    clearTimeout(wheelTimer);
-
-    wheelTimer = setTimeout(() => {
-        wheelReady = true;
-    }, 180);
 }
+
+previousButton.addEventListener("click", () => {
+    if(currentState > 0 && !isAnimating){
+        const nextState = currentState - 1;
+        animateToState(nextState);
+    }
+});
+
+nextButton.addEventListener("click", () => {
+    if(currentState < states.length -1 && !isAnimating){
+        const nextState = currentState + 1;
+        animateToState(nextState);
+    }
+});
 
 window.addEventListener("wheel", handleWheel, {
     passive: false
